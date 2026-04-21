@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전하고 싶은 내용 — SHIFT-AUTO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+            background:#24313a; color:#fff; font-family:'Noto Sans KR',sans-serif; }
+        .card { width:90%; max-width:420px; background:rgba(53,53,71,0.92); padding:34px 26px; border-radius:20px;
+            box-shadow:0 15px 35px rgba(0,0,0,0.35); }
+        h1 { font-size:1.28rem; margin:0 0 8px; }
+        p.lead { margin:0 0 18px; color:#cfd8e3; font-size:0.9rem; line-height:1.55; }
+        .err { background:rgba(255,80,80,0.14); border:1px solid rgba(255,120,120,0.35);
+            color:#ffbdbd; padding:12px 14px; border-radius:12px; margin-bottom:14px; font-size:0.88rem; text-align:left; white-space:pre-line; }
+        .hint { font-size:0.8rem; color:#9aa7b8; margin-top:10px; text-align:left; line-height:1.55; }
+        label { display:block; text-align:left; font-size:0.82rem; color:#aeb9c9; margin-bottom:6px; }
+        textarea {
+            width:100%; box-sizing:border-box; border-radius:12px; border:1px solid rgba(255,255,255,0.12);
+            padding:14px; font-size:1rem; margin-bottom:14px; font-family:inherit;
+            min-height:120px; resize:vertical; background:rgba(0,0,0,0.25); color:#fff;
+        }
+        button { width:100%; padding:16px; border:none; border-radius:12px; font-weight:800; font-size:1.02rem;
+            cursor:pointer; background:linear-gradient(90deg,#00FEFE,#00c3c3); color:#1a2430; }
+        .flow { margin-top:16px; font-size:0.78rem; color:#8a96a8; line-height:1.55; text-align:left; }
+        a.board { display:inline-block; margin-top:14px; color:#00FEFE; font-size:0.88rem; text-decoration:none; }
+        a.board:hover { text-decoration:underline; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>전하고 싶은 내용</h1>
+
+        {% if survey_allowed %}
+            <p class="lead">이름·전화번호는 입력하지 않습니다. 방금 이 기기에서 완료한 <strong>승선명부</strong>와 뒤에서 자동으로 연결되어 저장됩니다.</p>
+        {% else %}
+            <p class="lead">아래 안내를 확인해 주세요.</p>
+        {% endif %}
+
+        {% if error_message %}
+            <div class="err">{{ error_message }}</div>
+        {% endif %}
+        {% if error_hint %}
+            <div class="hint">{{ error_hint }}</div>
+        {% endif %}
+
+        {% if survey_allowed %}
+            <form method="post" action="{% url 'exit_submit' %}">
+                {% csrf_token %}
+                <label for="id_content">배를 타고 난 느낌</label>
+                <textarea id="id_content" name="content" placeholder="좋았던 점, 아쉬웠던 점을 자유롭게 적어 주세요." required></textarea>
+                <button type="submit">의견 저장하기</button>
+            </form>
+        {% elif error_message %}
+            <a class="board" href="{% url 'boarding_form' %}">승선명부로 이동</a>
+        {% endif %}
+
+        <div class="flow">
+            {% if survey_allowed %}
+                <strong>참고</strong><br>
+                승선명부 결과 화면의 링크로 바로 올 수 있습니다. 현장에서 <strong>전하고 싶은 내용용 QR</strong>을 따로 두면, 그 QR로 이 페이지를 연 뒤에도 <strong>같은 휴대폰에서 승선을 마친 경우</strong>에만 자동 연결됩니다.
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

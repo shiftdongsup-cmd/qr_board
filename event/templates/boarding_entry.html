@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>승선명부 — SHIFT-AUTO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #00FEFE; --card: rgba(53, 53, 71, 0.92); }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: #24313a; color: #fff; font-family: 'Noto Sans KR', sans-serif;
+        }
+        .card {
+            width: 90%; max-width: 400px; background: var(--card); padding: 36px 28px;
+            border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+        }
+        h1 { font-size: 1.35rem; margin: 0 0 8px; }
+        p.lead { margin: 0 0 20px; color: #cfd8e3; font-size: 0.92rem; line-height: 1.55; }
+        .msg { background: rgba(255,80,80,0.15); border: 1px solid rgba(255,120,120,0.35);
+            color: #ffb4b4; padding: 12px 14px; border-radius: 12px; margin-bottom: 16px; font-size: 0.88rem; text-align: left; }
+        label { display: block; text-align: left; font-size: 0.82rem; color: #aeb9c9; margin-bottom: 6px; }
+        .hint { font-size: 0.78rem; color: #8a96a8; margin-top: 4px; }
+        input[type="text"], input[type="tel"] {
+            width: 100%; padding: 14px 14px; border-radius: 12px; border: 1px solid #ddd;
+            font-size: 1rem; box-sizing: border-box; margin-bottom: 14px;
+        }
+        button {
+            width: 100%; padding: 16px; border: none; border-radius: 12px; font-weight: 800;
+            font-size: 1.05rem; cursor: pointer; background: linear-gradient(90deg, var(--accent), #00cfcf); color: #222;
+        }
+        .flow { margin-top: 18px; font-size: 0.8rem; color: #9aa7b8; line-height: 1.5; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>승선명부 등록</h1>
+        <p class="lead"><strong>이름</strong>을 중심으로 입력해 주세요. <strong>전하고 싶은 내용</strong>은 <strong>같은 휴대폰·브라우저</strong>에서 자동으로 이 승선 기록에 붙습니다. (그 화면에는 이름·전화를 다시 적지 않습니다.)</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="msg">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'boarding_submit' %}">
+            {% csrf_token %}
+            <label for="id_name">이름 <span class="hint">(필수 · 승선자 본인 이름)</span></label>
+            <input id="id_name" type="text" name="name" placeholder="예: 홍길동" required maxlength="50" autocomplete="name">
+
+            <label for="id_phone">전화번호 <span class="hint">(필수 · 하이픈 있어도 됩니다)</span></label>
+            <input id="id_phone" type="tel" name="phone" placeholder="예: 010-1234-5678" required autocomplete="tel">
+
+            <label for="id_aff">소속 <span class="hint">(선택 없으면 빈칸 가능)</span></label>
+            <input id="id_aff" type="text" name="affiliation" placeholder="예: OO팀" maxlength="30" autocomplete="organization">
+
+            <button type="submit">등록하고 내 승선 순번 보기</button>
+        </form>
+
+        <div class="flow">
+            <strong>화면 흐름</strong><br>
+            ① 이 화면에서 등록 → ② <strong>「제 N번째 승선자입니다」</strong> 또는 ③ <strong>500번째 기념</strong> 축하 화면<br>
+            배를 다 탄 뒤에는 <strong>전하고 싶은 내용</strong> 링크(또는 현장 QR)로 소감만 남기면 됩니다.
+        </div>
+    </div>
+</body>
+</html>

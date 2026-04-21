@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIFT-AUTO 리뷰 이벤트</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #24313a;
+            --card-bg: rgba(53, 53, 71, 0.95);
+            --accent-color: #00FEFE;
+            --text-color: #ffffff;
+            --star-color: #FFD700;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            /* 배경에 은은한 그라데이션 추가 */
+            background-image: radial-gradient(circle at 50% 10%, #353547 0%, #24313a 60%);
+            font-family: 'Noto Sans KR', sans-serif;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        /* 배경 장식용 원 (애니메이션) */
+        .deco-circle {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 254, 254, 0.1) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px); /* 유리 효과 */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        h2 { font-size: 1.5rem; margin-bottom: 5px; color: #fff; }
+        p { font-size: 0.95rem; color: #ccc; margin-bottom: 25px; line-height: 1.4; }
+        .highlight { color: var(--accent-color); font-weight: 700; }
+
+        /* 별점 스타일 */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse; /* CSS 트릭: 오른쪽에서 왼쪽으로 선택되게 함 */
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .star-rating input { display: none; }
+        .star-rating label {
+            font-size: 2rem;
+            color: #555;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0 5px;
+        }
+        /* 선택되거나 호버된 별 앞쪽까지 모두 색칠 */
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: var(--star-color);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* 텍스트 영역 스타일 */
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px;
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: none;
+            box-sizing: border-box;
+            transition: all 0.3s;
+            outline: none;
+        }
+        textarea:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(0, 254, 254, 0.2);
+        }
+        textarea::placeholder { color: #888; }
+
+        /* 버튼 스타일 */
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, #00FEFE 0%, #00c3c3 100%);
+            border: none;
+            border-radius: 12px;
+            color: #24313a;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 254, 254, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        button:active { transform: scale(0.98); }
+        button:hover { box-shadow: 0 8px 20px rgba(0, 254, 254, 0.5); }
+
+        /* 로딩 스피너 */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.1; transform: translateX(-50%) scale(0.8); }
+            50% { opacity: 0.2; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 0.1; transform: translateX(-50%) scale(0.8); }
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* 유틸리티 클래스 */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.8s forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-icon { font-size: 3.5rem; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="deco-circle"></div>
+
+    <div class="container" id="mainContainer">
+        <div id="step1">
+            <div style="margin-bottom: 15px;">
+                <img src="{% static 'images/logo.png' %}" alt="Logo" style="max-width: 100px; opacity: 0.8;">
+            </div>
+            
+            <h2>소중한 의견을 기다립니다!</h2>
+            <p><span class="highlight">{{ name }}</span>님, 오늘 행사는 어떠셨나요?<br>리뷰를 남기면 <span class="highlight">추첨 결과</span>를 바로 확인해 드려요.</p>
+            
+            <form id="reviewForm" method="post" action="{% url 'review_process' %}">
+                {% csrf_token %}
+                
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" checked><label for="star5" title="5점"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star4" name="rating" value="4"><label for="star4" title="4점"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star3" name="rating" value="3"><label for="star3" title="3점"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star2" name="rating" value="2"><label for="star2" title="2점"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star1" name="rating" value="1"><label for="star1" title="1점"><i class="fas fa-star"></i></label>
+                </div>
+
+                <textarea name="content" placeholder="좋았던 점이나 바라는 점을 자유롭게 적어주세요. (솔직한 후기 환영!)" required></textarea>
+                
+                <button type="submit" id="submitBtn">
+                    <span>리뷰 제출하고 결과 보기</span>
+                    <div class="spinner" id="loadingSpinner"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('reviewForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('span');
+        const spinner = document.getElementById('loadingSpinner');
+
+        form.addEventListener('submit', function(e) {
+            // 여기서는 폼이 실제로 제출되어 페이지가 이동되거나, 
+            // AJAX로 처리 후 결과를 보여줄 수 있습니다.
+            // UI 효과를 위해 잠시 딜레이를 주는 척 연출합니다.
+            
+            // 만약 AJAX가 아닌 일반 submit이라면 아래 preventDefault 제거
+            // e.preventDefault(); 
+            
+            // 로딩 상태 전환
+            btnText.textContent = "결과 확인 중...";
+            spinner.style.display = "block";
+            submitBtn.disabled = true;
+            submitBtn.style.background = "#555";
+            submitBtn.style.color = "#aaa";
+            
+            // 실제로는 여기서 form.submit()이 일어나거나 fetch가 실행됩니다.
+            // form.submit(); // 일반 제출 시 주석 해제
+        });
+    </script>
+</body>
+</html>

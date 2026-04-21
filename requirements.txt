@@ -1,0 +1,5 @@
+django>=4.2,<6
+django-jazzmin>=3.0
+django-import-export>=4.0
+gspread>=6.0
+oauth2client>=4.1
